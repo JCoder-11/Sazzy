@@ -1,0 +1,57 @@
+.account-invitation { display: grid; justify-items: center; gap: .35rem; }
+.account-invitation img { border-radius: 50%; }
+.sales-app { --sales-line: #e7e1df; --sales-surface: #fff; display: grid; grid-template-columns: 14rem 1fr; min-height: 100svh; background: #f8f6f4; }
+.sales-sidebar { background: white; border-right: 1px solid var(--sales-line); padding: 1.75rem 1rem; }
+.sales-sidebar .logo { margin: 0 .75rem 2rem; }
+.sales-sidebar .logo img { width: 7rem; }
+.sales-nav { display: grid; gap: .3rem; }
+.sales-nav a { display: flex; gap: .65rem; align-items: center; padding: .8rem; border-radius: .75rem; min-height: 48px; }
+.sales-nav a[aria-current="page"] { background: #fae8f0; text-decoration: none; }
+.sales-nav svg, .sales-upload svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.sales-main { min-width: 0; width: min(100%, 66rem); margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); }
+.sales-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.sales-header p, .sales-card p, .sales-help { color: #56515a; }
+.sales-header h1 { font-size: clamp(2rem, 5vw, 3.3rem); }
+.sales-avatar { display: block; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.sales-avatar.profile { width: 88px; height: 88px; margin-bottom: .75rem; }
+.sales-card { background: var(--sales-surface); padding: 1.1rem; border: 1px solid var(--sales-line); border-radius: .9rem; }
+.sales-card h2 { margin: .2rem 0; }
+.sales-volume { font-size: 2.4rem; line-height: 1.2; }
+.sales-tag { display: inline-block; width: fit-content; margin-top: .6rem; padding: .2rem .65rem; border-radius: .8rem; background: #e3f3ee; color: #075c51; font-size: .87rem; font-weight: 700; }
+.sales-tag.pending, .sales-alert { background: #fff1d6; color: #784800; }
+.sales-alert { border-radius: .65rem; margin: .8rem 0; padding: .65rem .85rem; font-weight: 650; }
+.sales-actions { display: flex; gap: .65rem; flex-wrap: wrap; margin: .85rem 0; }
+.sales-actions .outline { background: #fff; }
+.sales-task { margin-top: 1rem; }
+.sales-task label, .sales-task p { display: block; margin-top: .75rem; }
+.sales-task select { display: block; min-height: 44px; width: 100%; margin-top: .35rem; padding: .5rem .75rem; font: inherit; }
+.sales-subheading, .sales-help { margin-top: 1rem; }
+.sales-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.sales-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .6rem; }
+.sales-list .sales-tag { margin: 0; }
+.sales-profile { display: grid; justify-items: start; gap: .4rem; }
+.sales-profile dl { margin: .6rem 0; }
+.sales-profile dt { font-weight: 700; }
+.sales-profile dd { margin: 0 0 .55rem; overflow-wrap: anywhere; }
+.sales-upload { position: relative; display: flex; gap: .45rem; align-items: center; min-height: 44px; color: var(--teal); cursor: pointer; font-weight: 700; }
+.sales-upload input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.sales-upload:focus-within { outline: 2px solid var(--teal); }
+@media (max-width: 850px) {
+  .sales-app { grid-template-columns: 6.25rem 1fr; }
+  .sales-sidebar { padding-inline: .65rem; }
+  .sales-sidebar .logo { margin-inline: 0; }
+  .sales-sidebar .logo img { width: 100%; }
+  .sales-nav a { flex-direction: column; gap: .15rem; font-size: .82rem; }
+}
+@media (max-width: 580px) {
+  .sales-app { display: block; }
+  .sales-sidebar { border: 0; padding: .8rem 1rem 0; background: transparent; }
+  .sales-sidebar .logo { margin: 0; width: 5.5rem; }
+  .sales-nav { position: fixed; z-index: 4; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; background: white; border-top: 1px solid var(--sales-line); padding: .3rem .45rem calc(.3rem + env(safe-area-inset-bottom)); }
+  .sales-nav a { justify-content: center; padding: .2rem; }
+  .sales-main { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .sales-list .sales-card { padding: .7rem; }
+}
+.invite-details { width: 100%; margin: .4rem 0 0; }
+.invite-details dt { margin-top: .5rem; font-weight: 650; }
+.invite-details dd { margin: .25rem 0 0; padding: .65rem .9rem; border: 1px solid #b9afa6; border-radius: 9px; background: #fffaf6; }
