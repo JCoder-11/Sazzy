@@ -23,7 +23,7 @@ export function Landing() {
     <p className="eyebrow">Station &amp; shift operations, simplified</p>
     <h1 className="home-title">FUEL FASTER<span>TRACK EVERY LITRE</span></h1>
     <p>A mobile and web workspace for attendants, branch managers, and owners to log shifts, record sales, and manage stock across branches.</p>
-    <div className="actions"><a className="btn dark" href="#/get-started">Start Selling</a><a className="btn outline" href="#/login">Log In</a></div>
+    <div className="actions"><a className="btn dark" href="#/login">Log In</a><a className="btn outline" href="#/sales/shift">Preview sales workspace</a></div>
   </div><img className="art" src="/images/station-phone.webp" alt="SAZY mobile sales screen at the station" /></section>
     <Features items={homeFeatures} /></>;
 }
@@ -32,7 +32,7 @@ export function AdminTools() {
   return <><section className="hero"><div className="copy">
     <h1>A clearer view of <span>every shift.</span></h1>
     <p>Tools for branch managers to review handovers, track stock and oversee station activity.</p>
-    <div className="actions"><a href="#/login" className="btn dark">Staff Log In</a></div>
+    <div className="actions"><a href="#/login" className="btn dark">Staff Log In</a><a href="#/manager/overview" className="btn outline">Preview manager dashboard</a><a href="#/owner/overview" className="btn outline">Preview owner dashboard</a><a href="#/it-admin/health" className="btn outline">Preview IT Admin dashboard</a></div>
   </div><img className="art" src="/images/station-manager.webp" alt="Station manager reviewing a shift on her tablet" /></section>
     <Features items={adminFeatures} /></>;
 }

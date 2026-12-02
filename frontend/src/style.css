@@ -78,3 +78,4 @@ input { display: block; width: 100%; margin-top: .35rem; padding: .85rem 1rem; b
   .account::before { width: 100%; }
   .account-card { max-width: 32rem; border-radius: 20px; padding: 1.5rem 1.1rem; }
 }
+.account-card select { display: block; width: 100%; margin-top: .35rem; padding: .85rem 1rem; border: 1px solid #b9afa6; border-radius: 9px; color: #17181b; background: #fffaf6; font: inherit; }

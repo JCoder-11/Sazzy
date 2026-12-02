@@ -55,3 +55,9 @@
 .invite-details { width: 100%; margin: .4rem 0 0; }
 .invite-details dt { margin-top: .5rem; font-weight: 650; }
 .invite-details dd { margin: .25rem 0 0; padding: .65rem .9rem; border: 1px solid #b9afa6; border-radius: 9px; background: #fffaf6; }
+@media (max-width: 390px) {
+  .sales-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .sales-list .sales-tag { grid-column: 1 / -1; justify-self: start; }
+}
+.sales-task textarea { display: block; width: 100%; margin-top: .35rem; padding: .65rem; border: 1px solid #b9afa6; border-radius: 9px; font: inherit; resize: vertical; }
+.sales-correction { background: none; border: 0; color: var(--teal); text-decoration: underline; min-height: 44px; padding: 0; text-align: left; }

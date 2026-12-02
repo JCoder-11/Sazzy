@@ -1,0 +1,35 @@
+.it-app { --it-navy: #202b37; background: #f5f7f8; --manager-line: #dfe5e9; --manager-muted: #526070; }
+.it-sidebar { color: #f1f6fa; background: var(--it-navy); border: 0; }
+.it-sidebar .logo { padding: .45rem .6rem; width: fit-content; background: #fff; border-radius: .5rem; margin-bottom: .6rem; }
+.it-sidebar-label { margin: 0 .6rem 1.35rem; color: #c5d3e0; font-size: .88rem; }
+.it-nav a[aria-current="page"] { background: #385267; color: #fff; }
+.it-signout { display: inline-block; margin: 1.65rem .65rem 0; color: #dee8f2; font-size: .86rem; }
+.it-header p { color: #316478; font-weight: 700; }
+.it-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin: 1.2rem 0 .85rem; }
+.it-metrics dt, .it-list p { color: var(--manager-muted); }
+.it-metrics dd { margin: .25rem 0 0; font-weight: 750; font-size: clamp(1.15rem, 2.6vw, 1.85rem); }
+.it-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.it-block, .it-notice { margin-top: 1rem; }
+.it-list { list-style: none; margin: .65rem 0 0; padding: 0; }
+.it-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .75rem; padding: .65rem 0; }
+.it-list li + li { border-top: 1px solid var(--manager-line); }
+.it-list li div { min-width: 0; flex: 1 1 9rem; overflow-wrap: anywhere; }
+.it-list p { font-size: .9rem; }
+.it-status { background: #e5f3ed; color: #145740; border-radius: 1rem; padding: .18rem .6rem; font-size: .83rem; font-weight: 650; }
+.it-status.attention { background: #fff1dc; color: #794807; }
+.it-dialog textarea { display: block; width: 100%; margin-top: .35rem; padding: .65rem; border: 1px solid #b9afa6; border-radius: 9px; font: inherit; resize: vertical; }
+.it-nav a:focus-visible { outline-color: white; }
+@media (max-width: 850px) {
+  .it-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .it-sidebar .logo { margin-inline: 0; }
+}
+@media (max-width: 670px) {
+  .it-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .it-sidebar { display: flex; align-items: center; gap: .6rem; padding-bottom: .75rem; }
+  .it-sidebar .logo { margin: 0; }
+  .it-sidebar-label { margin: 0; }
+  .it-signout { margin: 0 0 0 auto; }
+  .it-nav { background: var(--it-navy); border-color: #385267; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

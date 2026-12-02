@@ -7,7 +7,7 @@ export function Logo() {
 
 const navigation = [
   ['For Sales Team', '/'], ['How It Works', '/how-it-works'],
-  ['Admin Tools', '/admin-tools'], ['Log In', '/login'], ['Get Started', '/get-started'],
+  ['Admin Tools', '/admin-tools'], ['Log In', '/login'],
 ];
 
 export function Header({ path }) {
@@ -19,8 +19,7 @@ export function Header({ path }) {
     </button>
     <nav id="navigation" aria-label="Main navigation" className={open ? 'open' : ''}>
       {navigation.map(([label, url]) => <a key={url} href={'#' + url}
-        aria-current={path === url ? 'page' : undefined} onClick={() => setOpen(false)}
-        className={url === '/get-started' ? 'btn pink' : ''}>{label}</a>)}
+        aria-current={path === url ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
     </nav></header>;
 }
 

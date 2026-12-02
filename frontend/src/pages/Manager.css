@@ -1,0 +1,98 @@
+.manager-app {
+  --manager-line: #e9e2e1;
+  --manager-muted: #5c5560;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  min-height: 100svh;
+  background: #f8f6f5;
+}
+.manager-sidebar { background: white; border-right: 1px solid var(--manager-line); padding: 1.7rem 1rem; }
+.manager-sidebar .logo { margin: .15rem .55rem 2rem; }
+.manager-sidebar .logo img { width: 7.25rem; max-width: 100%; }
+.manager-nav { display: grid; gap: .3rem; }
+.manager-nav a {
+  display: flex; align-items: center; gap: .7rem; min-height: 48px;
+  padding: .75rem .65rem; border-radius: .75rem; text-decoration: none;
+}
+.manager-nav a[aria-current="page"] { background: #fae8ef; color: #a9004f; text-decoration: none; }
+.manager-nav svg, .manager-actions svg { flex: none; }
+.manager-main { width: min(100%, 76rem); margin: 0 auto; padding: clamp(1rem, 3.5vw, 3rem); }
+.manager-header, .manager-actions, .manager-dialog-header { display: flex; align-items: center; gap: .7rem; }
+.manager-header, .manager-dialog-header { justify-content: space-between; }
+.manager-header h1 { font-size: clamp(2rem, 4.3vw, 3.5rem); }
+.manager-header img, .manager-staff-avatar { flex: none; border-radius: 50%; object-fit: cover; }
+.manager-muted, .manager-preview, .manager-list p { color: var(--manager-muted); }
+.manager-preview { margin-top: .75rem; font-size: .9rem; }
+.manager-actions { flex-wrap: wrap; margin: 1rem 0; }
+.manager-actions .btn { gap: .4rem; padding-inline: 1rem; }
+.manager-actions .outline { background: white; }
+.manager-actions button:disabled { opacity: .55; cursor: default; }
+.manager-metrics, .manager-columns { display: grid; gap: .8rem; margin: 0 0 .85rem; }
+.manager-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.6rem), 1fr)); }
+.manager-columns { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.manager-card { min-width: 0; background: white; border: 1px solid var(--manager-line); border-radius: .95rem; padding: 1rem; }
+.manager-main > .manager-card + .manager-card { margin-top: .85rem; }
+.manager-card h2 { margin-bottom: .55rem; }
+.manager-metrics dt { color: var(--manager-muted); }
+.manager-metrics dd { margin: .15rem 0 0; font-size: clamp(1.25rem, 2.8vw, 2rem); font-weight: 750; }
+.manager-list { list-style: none; margin: 0; padding: 0; }
+.manager-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; padding: .7rem 0; }
+.manager-list li + li, .manager-products div + div { border-top: 1px solid var(--manager-line); }
+.manager-list p { overflow-wrap: anywhere; font-size: .87rem; }
+.manager-list-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: .65rem; background: #fff0d6; color: #794c0d; }
+.manager-link, .manager-close { display: inline-flex; align-items: center; justify-content: center; gap: .2rem; min-height: 44px; border: 0; background: transparent; color: #9d004a; font-weight: 700; }
+.manager-close { min-width: 44px; color: inherit; }
+.manager-products { margin: 0; }
+.manager-products div { display: flex; justify-content: space-between; flex-wrap: wrap; padding: .76rem 0; gap: .45rem; }
+.manager-products dd { margin: 0; font-weight: 750; }
+.manager-tag, .manager-notice { width: fit-content; border-radius: .65rem; background: #e3f3ee; color: #075c51; padding: .25rem .6rem; font-weight: 650; font-size: .8rem; }
+.manager-tag.pending { background: #fff0d6; color: #784800; }
+.manager-notice { margin: 0 0 1rem; font-size: .95rem; }
+.manager-empty, .manager-dialog p { margin-top: .55rem; }
+.manager-dialog { width: min(32rem, calc(100% - 2rem)); padding: 1.15rem; border: 1px solid var(--manager-line); border-radius: 1rem; color: inherit; }
+.manager-dialog::backdrop { background: #21151c66; }
+.manager-dialog label { display: block; font-weight: 650; margin-top: .75rem; }
+.manager-dialog select { display: block; width: 100%; min-height: 44px; padding: .5rem; margin-top: .3rem; font: inherit; }
+.manager-dialog .manager-checkbox { display: flex; align-items: center; gap: .6rem; }
+.manager-checkbox input { width: 1rem; height: 1rem; margin: 0; }
+.manager-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 850px) {
+  .manager-app { grid-template-columns: 6rem minmax(0, 1fr); }
+  .manager-sidebar { padding-inline: .5rem; }
+  .manager-nav a { flex-direction: column; justify-content: center; gap: .2rem; font-size: .82rem; }
+}
+@media (max-width: 670px) {
+  .manager-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .manager-app { display: block; }
+  .manager-sidebar { border: 0; padding: .8rem 1rem 0; background: transparent; }
+  .manager-sidebar .logo { width: 5.7rem; margin: 0; }
+  .manager-nav { position: fixed; z-index: 4; inset: auto 0 0; grid-template-columns: repeat(6, minmax(0, 1fr)); background: white; border-top: 1px solid var(--manager-line); padding: .25rem .3rem calc(.25rem + env(safe-area-inset-bottom)); gap: .15rem; }
+  .manager-nav a { padding: .15rem; font-size: .74rem; }
+  .manager-main { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .manager-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manager-card { padding: .8rem; }
+}
+.manager-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+.manager-section-head h2 { margin-bottom: 0; }
+.manager-section-head .btn { padding-inline: 1rem; gap: .4rem; }
+.manager-stock-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin-top: 1rem; }
+.manager-stock-item { border: 1px solid var(--manager-line); border-radius: .75rem; padding: .85rem; }
+.manager-stock-item h3 { font-size: 1rem; margin: 0; }
+@media (max-width: 390px) {
+  .manager-list li { gap: .4rem; }
+  .manager-link { font-size: .85rem; }
+}
+.manager-profile { display: grid; justify-items: start; gap: .65rem; max-width: 32rem; margin-top: 1rem; }
+.manager-profile > img { border-radius: 50%; object-fit: cover; }
+.manager-profile dl { margin: .25rem 0; }
+.manager-profile dt { font-weight: 700; }
+.manager-profile dd { margin: 0 0 .55rem; color: var(--manager-muted); }
+.manager-profile-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.manager-photo-picker { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; cursor: pointer; color: #a9004f; font-weight: 700; }
+.manager-photo-picker input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.manager-photo-picker:focus-within { outline: 2px solid var(--teal); outline-offset: 3px; }
+@media (max-width: 350px) {
+  .manager-nav a { font-size: .68rem; }
+}
