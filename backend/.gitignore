@@ -1,0 +1,21 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+
+# installed and built files
+node_modules/
+dist/
+*.local
+
+# Supabase local files (migrations, seed.sql, functions and tests stay in Git)
+backend/supabase/.temp/
+backend/supabase/.branches/
+backend/supabase/functions/.env
+
+# junk
+*.zip
+*.log
+.DS_Store
+Thumbs.db

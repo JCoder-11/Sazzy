@@ -1,0 +1,16 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "Four roles: **owner**, **it_admin**, **manager**, **attendant**. The database is the security boundary: the app can only *read* tables (filtered by row level security) and *writes* only through the functions below.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "supabase": "^3.5.0"
+  }
+}
