@@ -11,14 +11,5 @@ export const config = {
   databaseUrl: need('DATABASE_URL'),
   dbSsl: process.env.DB_SSL === 'true',
   jwtSecret,
-  appUrl: need('APP_URL').replace(/\/$/, ''),
-  corsOrigins: (process.env.CORS_ORIGIN ?? process.env.APP_URL).split(',').map((s) => s.trim()),
-  mail: {
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT ?? 587),
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-    from: process.env.MAIL_FROM ?? 'SAZY <no-reply@localhost>',
-  },
+  corsOrigins: (process.env.CORS_ORIGIN ?? need('APP_URL')).split(',').map((s) => s.trim()),
 }
-if (config.env === 'production' && !config.mail.host) throw new Error('SMTP_HOST is required in production')

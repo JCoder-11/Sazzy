@@ -1,4 +1,3 @@
-
 import crypto from 'node:crypto'
 import { Router } from 'express'
 import jwt from 'jsonwebtoken'
@@ -6,8 +5,7 @@ import bcrypt from 'bcryptjs'
 import rateLimit from 'express-rate-limit'
 import { config } from './config.js'
 import { pool, asAdmin } from './db.js'
-import { HttpError } from './errors.js'
-import { sendMail } from './mail.js'
+import { HttpError, fromDatabase } from './errors.js'
 
 const sha = (value) =>
   crypto.createHash('sha256').update(value).digest('hex')
@@ -42,14 +40,10 @@ export function requireAuth(req, _res, next) {
   }
 
   try {
-    const payload = jwt.verify(
-      header.slice(7),
-      config.jwtSecret,
-      {
-        algorithms: ['HS256'],
-        issuer: 'sazy'
-      }
-    )
+    const payload = jwt.verify(header.slice(7), config.jwtSecret, {
+      algorithms: ['HS256'],
+      issuer: 'sazy'
+    })
 
     if (!payload.sub) {
       throw new Error('Invalid token subject')
@@ -58,31 +52,22 @@ export function requireAuth(req, _res, next) {
     req.userId = payload.sub
     next()
   } catch {
-    next(
-      new HttpError(
-        401,
-        'Your session has expired. Please sign in again'
-      )
-    )
+    next(new HttpError(401, 'Your session has expired. Please sign in again'))
   }
 }
 
 async function issueTokens(client, userId) {
-  const access = jwt.sign(
-    {},
-    config.jwtSecret,
-    {
-      algorithm: 'HS256',
-      issuer: 'sazy',
-      subject: userId,
-      expiresIn: ACCESS_MINUTES * 60
-    }
-  )
+  const access = jwt.sign({}, config.jwtSecret, {
+    algorithm: 'HS256',
+    issuer: 'sazy',
+    subject: userId,
+    expiresIn: ACCESS_MINUTES * 60
+  })
 
   const refresh = newToken()
 
   await client.query(
-    `insert into auth.refresh_tokens
+    `insert into login.refresh_tokens
       (user_id, token_hash, expires_at)
      values ($1, $2, now() + ($3 || ' days')::interval)`,
     [userId, sha(refresh), String(REFRESH_DAYS)]
@@ -105,7 +90,7 @@ async function issueTokens(client, userId) {
 
 export async function revokeAllSessions(userId) {
   await pool.query(
-    `update auth.refresh_tokens
+    `update login.refresh_tokens
      set revoked_at = now()
      where user_id = $1
        and revoked_at is null`,
@@ -118,163 +103,111 @@ const loginLimit = rateLimit({
   limit: Number(process.env.LOGIN_RATE_LIMIT ?? 10),
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    error: 'Too many attempts. Please wait a minute'
-  }
-})
-
-const mailLimit = rateLimit({
-  windowMs: 60 * 60_000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    error: 'Too many requests. Please try again later'
-  }
+  message: { error: 'Too many attempts. Please wait a minute' }
 })
 
 const registerLimit = rateLimit({
   windowMs: 60 * 60_000,
-  limit: 5,
+  // counted per IP address: a whole branch can share one connection
+  limit: Number(process.env.REGISTER_RATE_LIMIT ?? 30),
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    error: 'Too many registration attempts. Please try again later'
-  }
+  message: { error: 'Too many registration attempts. Please try again later' }
 })
 
 export const authRouter = Router()
 
+// ---------- sign up (then wait for the branch manager) ----------
+authRouter.post('/register-attendant', registerLimit, async (req, res, next) => {
+  try {
+    const fullName = String(req.body?.full_name ?? '').trim()
+    const mail = email(req.body?.email)
+    const phone = String(req.body?.phone ?? '').trim()
+    const branchId = String(req.body?.branch_id ?? '').trim()
+    const password = String(req.body?.password ?? '')
 
-authRouter.post(
-  '/register-attendant',
-  registerLimit,
-  async (req, res, next) => {
-    try {
-      const fullName = String(
-        req.body?.full_name ?? ''
-      ).trim()
+    if (!fullName || fullName.length > 120) {
+      throw new HttpError(400, 'Enter a valid full name')
+    }
 
-      const mail = email(req.body?.email)
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+      throw new HttpError(400, 'Enter a valid email address')
+    }
 
-      const phone = String(
-        req.body?.phone ?? ''
-      ).trim()
+    if (!phone || phone.length > 30) {
+      throw new HttpError(400, 'Enter a valid phone number')
+    }
 
-      const branchId = String(
-        req.body?.branch_id ?? ''
-      ).trim()
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(branchId)
+    ) {
+      throw new HttpError(400, 'Select a valid branch')
+    }
 
-      const password = String(
-        req.body?.password ?? ''
+    checkPassword(password, mail)
+
+    const passwordHash = await bcrypt.hash(password, 12)
+
+    const result = await asAdmin(async (client) => {
+      const existing = await client.query(
+        'select id from login.users where lower(email) = $1',
+        [mail]
       )
 
-      if (!fullName || fullName.length > 120) {
-        throw new HttpError(400, 'Enter a valid full name')
+      if (existing.rows.length) {
+        throw new HttpError(409, 'An account with this email already exists')
       }
 
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
-        throw new HttpError(400, 'Enter a valid email address')
-      }
+      const user = await client.query(
+        `insert into login.users(email, password_hash)
+         values ($1, $2)
+         returning id`,
+        [mail, passwordHash]
+      )
 
-      if (!phone || phone.length > 30) {
-        throw new HttpError(400, 'Enter a valid phone number')
-      }
+      const userId = user.rows[0].id
 
-      if (
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(branchId)
-      ) {
-        throw new HttpError(400, 'Select a valid branch')
-      }
+      // Establish the identity used by auth.uid().
+      await client.query('SET LOCAL ROLE authenticated')
+      await client.query(
+        `select set_config('request.jwt.claims', $1, true)`,
+        [JSON.stringify({ sub: userId })]
+      )
 
-      checkPassword(password, mail)
+      const registration = await client.query(
+        `select public.register_attendant(
+          p_full_name => $1,
+          p_phone => $2,
+          p_branch_id => $3
+        ) as result`,
+        [fullName, phone, branchId]
+      )
 
-      const passwordHash = await bcrypt.hash(password, 12)
+      return registration.rows[0].result
+    })
 
-      const result = await asAdmin(async (client) => {
-        const existing = await client.query(
-          `select id
-           from auth.users
-           where lower(email) = $1`,
-          [mail]
-        )
-
-        if (existing.rows.length) {
-          throw new HttpError(
-            409,
-            'An account with this email already exists'
-          )
-        }
-
-        const user = await client.query(
-          `insert into auth.users(email, password_hash)
-           values ($1, $2)
-           returning id`,
-          [mail, passwordHash]
-        )
-
-        const userId = user.rows[0].id
-
-        // Establish the identity used by auth.uid().
-        await client.query(
-          'SET LOCAL ROLE authenticated'
-        )
-
-        await client.query(
-          `select set_config(
-            'request.jwt.claims',
-            $1,
-            true
-          )`,
-          [JSON.stringify({ sub: userId })]
-        )
-
-        const registration = await client.query(
-          `select public.register_attendant(
-            p_full_name => $1,
-            p_phone => $2,
-            p_branch_id => $3
-          ) as result`,
-          [fullName, phone, branchId]
-        )
-
-        return registration.rows[0].result
-      })
-
-      res.status(201).json({
-        message:
-          'Registration successful. Your account is awaiting branch manager approval.',
-        ...result
-      })
-    } catch (error) {
-      if (error.code === '23505') {
-        return next(
-          new HttpError(
-            409,
-            'An account with this email already exists'
-          )
-        )
-      }
-
-      next(error)
+    res.status(201).json({
+      message:
+        'Registration successful. Your account is awaiting branch manager approval.',
+      ...result
+    })
+  } catch (error) {
+    if (error.code === '23505') {
+      return next(
+        new HttpError(409, 'An account with this email already exists')
+      )
     }
+
+    next(fromDatabase(error) ?? error)
   }
-)
+})
 
-
-
+// ---------- login ----------
 authRouter.post('/login', loginLimit, async (req, res, next) => {
   try {
     const mail = email(req.body?.email)
-
-    const password = String(
-      req.body?.password ?? ''
-    )
-
-    const bad = new HttpError(
-      401,
-      'Incorrect email or password'
-    )
+    const password = String(req.body?.password ?? '')
+    const bad = new HttpError(401, 'Incorrect email or password')
 
     const out = await asAdmin(async (client) => {
       const { rows } = await client.query(
@@ -284,7 +217,7 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
            u.failed_logins,
            u.locked_until,
            p.status
-         from auth.users u
+         from login.users u
          join profiles p on p.user_id = u.id
          where u.email = $1
          for update of u`,
@@ -302,10 +235,7 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
         return { fail: bad }
       }
 
-      if (
-        user.locked_until &&
-        user.locked_until > new Date()
-      ) {
+      if (user.locked_until && user.locked_until > new Date()) {
         return {
           fail: new HttpError(
             429,
@@ -316,7 +246,7 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
 
       if (!passwordMatches) {
         await client.query(
-          `update auth.users
+          `update login.users
            set failed_logins = failed_logins + 1,
                locked_until = case
                  when failed_logins + 1 >= 5
@@ -327,6 +257,7 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
           [user.id]
         )
 
+        // returned, not thrown, so the failed-attempt count is saved
         return { fail: bad }
       }
 
@@ -349,16 +280,11 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
       }
 
       if (user.status !== 'active') {
-        return {
-          fail: new HttpError(
-            403,
-            'Your account is not active'
-          )
-        }
+        return { fail: new HttpError(403, 'Your account is not active') }
       }
 
       await client.query(
-        `update auth.users
+        `update login.users
          set failed_logins = 0,
              locked_until = null
          where id = $1`,
@@ -378,17 +304,14 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
   }
 })
 
-
-
+// ---------- refresh ----------
 authRouter.post('/refresh', async (req, res, next) => {
   try {
-    const token = String(
-      req.body?.refresh_token ?? ''
-    )
+    const token = String(req.body?.refresh_token ?? '')
 
     const out = await asAdmin(async (client) => {
       const { rows } = await client.query(
-        `update auth.refresh_tokens r
+        `update login.refresh_tokens r
          set revoked_at = now()
          where r.token_hash = $1
            and r.revoked_at is null
@@ -404,10 +327,7 @@ authRouter.post('/refresh', async (req, res, next) => {
       )
 
       if (!rows[0]) {
-        throw new HttpError(
-          401,
-          'Please sign in again'
-        )
+        throw new HttpError(401, 'Please sign in again')
       }
 
       return issueTokens(client, rows[0].user_id)
@@ -419,12 +339,11 @@ authRouter.post('/refresh', async (req, res, next) => {
   }
 })
 
-
-
+// ---------- logout ----------
 authRouter.post('/logout', async (req, res, next) => {
   try {
     await pool.query(
-      `update auth.refresh_tokens
+      `update login.refresh_tokens
        set revoked_at = now()
        where token_hash = $1`,
       [sha(String(req.body?.refresh_token ?? ''))]
@@ -435,116 +354,3 @@ authRouter.post('/logout', async (req, res, next) => {
     next(error)
   }
 })
-
-
-
-authRouter.post(
-  '/forgot-password',
-  mailLimit,
-  async (req, res, next) => {
-    try {
-      const mail = email(req.body?.email)
-
-      const { rows } = await pool.query(
-        `select u.id
-         from auth.users u
-         join profiles p on p.user_id = u.id
-         where u.email = $1
-           and p.status = 'active'`,
-        [mail]
-      )
-
-      if (rows[0]) {
-        const token = newToken()
-
-        await pool.query(
-          `insert into auth.tokens
-            (user_id, purpose, token_hash, expires_at)
-           values (
-             $1,
-             'reset',
-             $2,
-             now() + interval '1 hour'
-           )`,
-          [rows[0].id, sha(token)]
-        )
-
-        await sendMail({
-          to: mail,
-          subject: 'Reset your SAZY password',
-          text:
-            `Use this link within one hour to choose your password:\n` +
-            `${config.appUrl}/?token=${token}#/reset-password\n\n` +
-            `If you did not request this, ignore this email.`
-        })
-      }
-
-      res.json({ ok: true })
-    } catch (error) {
-      next(error)
-    }
-  }
-)
-
-
-
-authRouter.post(
-  '/reset-password',
-  loginLimit,
-  async (req, res, next) => {
-    try {
-      await asAdmin(async (client) => {
-        const { rows } = await client.query(
-          `update auth.tokens t
-           set used_at = now()
-           from auth.users u
-           where t.token_hash = $1
-             and t.purpose = 'reset'
-             and t.used_at is null
-             and t.expires_at > now()
-             and u.id = t.user_id
-           returning t.user_id, u.email`,
-          [sha(String(req.body?.token ?? ''))]
-        )
-
-        if (!rows[0]) {
-          throw new HttpError(
-            400,
-            'This reset link is not valid or has expired'
-          )
-        }
-
-        checkPassword(
-          req.body?.password,
-          rows[0].email
-        )
-
-        const passwordHash = await bcrypt.hash(
-          String(req.body.password),
-          12
-        )
-
-        await client.query(
-          `update auth.users
-           set password_hash = $2,
-               failed_logins = 0,
-               locked_until = null
-           where id = $1`,
-          [rows[0].user_id, passwordHash]
-        )
-
-        await client.query(
-          `update auth.refresh_tokens
-           set revoked_at = now()
-           where user_id = $1
-             and revoked_at is null`,
-          [rows[0].user_id]
-        )
-      })
-
-      res.json({ ok: true })
-    } catch (error) {
-      next(error)
-    }
-  }
-)

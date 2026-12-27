@@ -23,7 +23,7 @@ const client = await pool.connect()
 try {
   await client.query('begin')
   if ((await client.query("select 1 from profiles where role = 'owner'")).rowCount) throw new Error('An owner already exists')
-  const { rows } = await client.query('insert into auth.users(email, password_hash) values ($1, $2) returning id', [email, hash])
+  const { rows } = await client.query('insert into login.users(email, password_hash) values ($1, $2) returning id', [email, hash])
   await client.query("insert into profiles(user_id, full_name, email, role, status, activated_at) values ($1, $2, $3, 'owner', 'active', now())", [rows[0].id, fullName, email])
   await client.query('commit')
   console.log('Owner created:', email, '(user id', rows[0].id + ')')
