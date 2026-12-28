@@ -6,6 +6,7 @@ import { config } from './config.js'
 import { pool } from './db.js'
 import { HttpError } from './errors.js'
 import { authRouter } from './auth.js'
+import { heldSalesRouter } from './held-sales.js'
 import { apiRouter } from './api.js'
 import { loadCatalog } from './catalog.js'
 
@@ -22,6 +23,7 @@ app.get('/health', async (_req, res) => {
   try { await pool.query('select 1'); res.json({ ok: true }) } catch { res.status(503).json({ ok: false }) }
 })
 app.use('/auth', authRouter)
+app.use('/auth', heldSalesRouter)
 app.use('/', apiRouter(catalog))
 app.use((_req, _res, next) => next(new HttpError(404, 'Not found')))
 app.use((error, _req, res, _next) => {
