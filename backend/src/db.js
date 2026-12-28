@@ -4,8 +4,13 @@ import { config } from './config.js'
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   ssl: config.dbSsl ? { rejectUnauthorized: false } : undefined,
-  max: 10,
+  max: 5,
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 10_000,
 })
+
+// Without this, a connection dropped by Supabase while idle would crash the whole backend
+pool.on('error', (error) => console.error('idle database connection lost:', error.message))
 
 // Runs fn inside ONE transaction as the logged-in user. The database then applies
 // row-level security and the SQL rules for that user's role and branch.
@@ -26,7 +31,7 @@ export async function asUser(userId, fn, role = 'authenticated') {
   }
 }
 
-// Runs fn in a transaction with full rights. Only for login, invitations and account setup.
+// Runs fn in a transaction with full rights. Only for login and account setup.
 export async function asAdmin(fn) {
   const client = await pool.connect()
   try {
