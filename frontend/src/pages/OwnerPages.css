@@ -1,0 +1,40 @@
+/* Owner pages. The shared look comes from Sales.css and ManagerPages.css. */
+.owner-branch { display: flex; align-items: center; gap: .5rem; padding-left: .85rem; border: 1px solid #c3cad4; border-radius: .8rem; background: #fff; }
+.owner-branch:focus-within { outline: 2px solid var(--teal); }
+.owner-branch svg { color: var(--teal); }
+.owner-branch span { color: var(--muted); font-size: .9rem; }
+.owner-branch select { flex: 1; min-width: 0; min-height: 48px; padding: 0 .85rem 0 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; }
+.owner-columns { display: grid; gap: .85rem; align-items: start; }
+.owner-pages .one-column { grid-template-columns: minmax(0, 1fr); }
+.owner-pages .mgr-row:disabled { background: #f0f2f5; color: #5b6575; cursor: not-allowed; }
+.sales-btn.danger { color: #951b1b; }
+.sales-btn.danger-fill { border-color: #a31d1d; background: #a31d1d; color: #fff; }
+
+/* Sales by branch */
+.branch-bars { display: grid; gap: .9rem; margin: .2rem 0 .2rem; padding: 0; }
+.branch-bars div:first-child { display: flex; justify-content: space-between; gap: 1rem; }
+.branch-bars .sales-track { height: .55rem; margin-top: .35rem; border-radius: 1rem; background: #e8ecf1; }
+.branch-bars i { display: block; height: 100%; min-width: .55rem; border-radius: 1rem; background: var(--teal); }
+.branch-bars small { display: block; margin-top: .25rem; color: #7a4a00; font-size: .8rem; }
+
+/* Branch cards */
+.branch-card { display: grid; gap: .75rem; width: 100%; color: inherit; text-align: left; }
+.branch-card:hover { border-color: #f0a3c6; }
+.branch-card strong, .branch-card small { display: block; }
+.branch-card small { color: var(--muted); font-size: .85rem; }
+.branch-figures { display: grid; grid-template-columns: 2fr 1fr; gap: .5rem; padding: .65rem .75rem; border-radius: .65rem; background: #f3f5f8; }
+.branch-figures strong { font-size: 1.15rem; }
+.branch-manager { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.branch-manager svg { color: var(--teal); }
+.branch-manager.none, .branch-manager.none svg { color: #951b1b; }
+.owner-reason p { margin-top: .3rem; }
+.owner-reason small { display: block; margin-top: .4rem; color: var(--muted); }
+
+@media (max-width: 350px) {
+  .owner-pages .sales-nav a { font-size: .66rem; }
+}
+@media (min-width: 1000px) {
+  .owner-columns { grid-template-columns: 1fr 1fr; }
+  .owner-columns .sales-list { grid-template-columns: minmax(0, 1fr); }
+  .owner-branch { justify-self: start; min-width: 20rem; }
+}

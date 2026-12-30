@@ -5,7 +5,7 @@ import { Landing, AdminTools, HowItWorks } from './pages/PublicPages';
 import { Account } from './pages/Account';
 import { Sales } from './pages/Sales';
 import { Manager, managerViews as managerTabs } from './pages/Manager';
-import { Owner } from './pages/Owner';
+import { Owner, ownerViews as ownerTabs } from './pages/Owner';
 import { ITAdmin, itViews as itTabs } from './pages/ITAdmin';
 import './style.css';
 
@@ -13,7 +13,7 @@ const publicPages = { '/': Landing, '/admin-tools': AdminTools, '/how-it-works':
 const titles = { '/accept-invite': 'Accept invitation', '/create-password': 'Create password', '/': 'Station operations', '/how-it-works': 'How It Works', '/admin-tools': 'Admin Tools', '/login': 'Log In', '/forgot-password': 'Reset password', '/request-access': 'Request access' };
 const itViews = new Set(itTabs.map(([view]) => view));
 const managerViews = new Set(managerTabs.map(([view]) => view));
-const ownerViews = new Set(['overview', 'branches', 'managers', 'approvals', 'history']);
+const ownerViews = new Set(ownerTabs.map(([view]) => view));
 const salesViews = new Set(['shift', 'sales', 'sync', 'profile']);
 const locationPath = () => {
   const path = window.location.hash.slice(1) || '/';

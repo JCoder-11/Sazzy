@@ -1,0 +1,107 @@
+/* Manager pages. The shared look (buttons, cards, badges, tab bar) comes from Sales.css. */
+.mgr-app .sales-body { grid-template-columns: minmax(0, 1fr); width: min(100%, 60rem); }
+.mgr-app ul { list-style: none; }
+
+/* Tabs inside a page */
+.mgr-tabs { display: flex; gap: .25rem; padding: .25rem; border-radius: .8rem; background: #e8ecf1; }
+.mgr-tabs button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: .3rem; min-height: 44px; padding: .3rem .4rem; border: 0; border-radius: .6rem; background: none; color: #475162; font-size: .87rem; font-weight: 650; }
+.mgr-tabs button[aria-pressed="true"] { background: #fff; color: #b80056; box-shadow: 0 1px 4px #1a2b4226; }
+.mgr-tabs b { min-width: 1.15rem; padding: 0 .25rem; border-radius: 1rem; background: var(--pink); color: #fff; font-size: .7rem; line-height: 1.15rem; text-align: center; }
+
+.mgr-tabs.many button { gap: .2rem; padding-inline: .15rem; font-size: .8rem; }
+
+/* Filters and search */
+.mgr-chips { display: flex; gap: .4rem; }
+.mgr-chips button { flex: 1 1 auto; min-height: 44px; padding: .3rem .4rem; border: 1px solid #c3cad4; border-radius: 2rem; background: #fff; color: #3f4856; font-size: .84rem; font-weight: 650; white-space: nowrap; }
+.mgr-chips button[aria-pressed="true"] { border-color: #131722; background: #131722; color: #fff; }
+.mgr-search { position: relative; display: block; }
+.mgr-search svg { position: absolute; top: 50%; left: .9rem; color: var(--muted); transform: translateY(-50%); }
+.mgr-app .mgr-search input { min-height: 50px; margin: 0; padding: .6rem .9rem .6rem 2.8rem; border: 1px solid #aeb7c4; border-radius: .8rem; background: #fff; color: var(--ink); }
+.mgr-count { color: var(--muted); font-size: .87rem; }
+.mgr-signup { border-color: #f3d797; background: #fffbf1; }
+.mgr-signup p { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.mgr-signup .mgr-actions { margin-top: .8rem; }
+.mgr-signup .sales-btn { min-height: 46px; }
+.trend { display: block; color: #951b1b; font-size: .8rem; font-style: normal; font-weight: 650; line-height: 1.35; }
+.trend.up { color: #06615a; }
+
+/* List rows */
+.mgr-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; width: 100%; height: 100%; padding: .75rem .8rem; border: 1px solid var(--line); border-radius: .8rem; background: #fff; color: inherit; box-shadow: 0 1px 3px #1a2b420d; text-align: left; }
+button.mgr-row:hover { border-color: #f0a3c6; }
+.row-text strong, .row-text small { display: block; overflow-wrap: anywhere; }
+.row-text strong { line-height: 1.35; }
+.row-text small { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.row-side { display: grid; justify-items: end; gap: .3rem; }
+.row-side small { color: var(--muted); font-size: .8rem; }
+.row-go { display: flex; align-items: center; color: #b80056; font-size: .9rem; font-weight: 700; }
+.mgr-app .row-go svg { width: 1.05rem; height: 1.05rem; }
+.sale-icon.wait { background: #fff1d3; color: #7a4a00; }
+.sale-icon.stop { background: #fde4e4; color: #951b1b; }
+
+/* Cards */
+.mgr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.mgr-head p { color: var(--muted); font-size: .87rem; }
+.mgr-shift dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .75rem; padding: .65rem .75rem; border-radius: .65rem; background: #f3f5f8; }
+.mgr-shift dt { color: var(--muted); font-size: .8rem; }
+.mgr-shift dd { font-weight: 700; overflow-wrap: anywhere; }
+.mgr-shift .total { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding-top: .45rem; border-top: 1px solid var(--line); }
+.mgr-shift .sales-btn { min-height: 46px; margin-top: .75rem; }
+.mgr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.mgr-actions .sales-btn { gap: .35rem; padding-inline: .5rem; border-radius: 2rem; font-size: .95rem; }
+.mgr-facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; }
+.mgr-facts > div + div { border-top: 1px solid var(--line); }
+.mgr-facts > div:last-child { padding-bottom: 0; }
+.mgr-facts dt { color: var(--muted); }
+.mgr-facts dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.mgr-facts .good, .mgr-facts .good dd { color: #06615a; }
+.mgr-facts .bad, .mgr-facts .bad dd { color: #951b1b; }
+.mgr-facts.figures { padding-block: .35rem .95rem; }
+.mgr-facts .main dd { font-size: 1.2rem; }
+.mgr-facts > .gap { margin-top: .4rem; border-top: 2px solid #c3cad4; }
+.stock-now { text-align: right; }
+.stock-now strong { font-size: 1.2rem; }
+.mgr-stock .mgr-facts { margin-top: .6rem; border-top: 1px solid var(--line); }
+
+/* Form screens: full screen on phones, a window on computers */
+.mgr-dialog { width: min(32rem, calc(100% - 2rem)); max-height: calc(100dvh - 3rem); padding: 0; border: 0; border-radius: 1rem; background: #f6f8fa; color: var(--ink); }
+.mgr-dialog::backdrop { background: #131722a6; }
+.mgr-dialog form { display: flex; flex-direction: column; min-height: 100%; }
+.mgr-dialog .sales-form { flex: 1; padding: 1rem; }
+.mgr-dialog .sales-top { position: sticky; z-index: 2; top: 0; padding: .6rem 1rem; }
+.mgr-dialog select { display: block; width: 100%; min-height: 54px; margin-top: .4rem; padding: .6rem .9rem; border: 1px solid #aeb7c4; border-radius: .75rem; background: #fff; color: var(--ink); font: inherit; }
+.mgr-dialog select:focus-visible { outline: 2px solid var(--teal); }
+.mgr-submit { position: sticky; bottom: 0; display: grid; gap: .6rem; padding: .75rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: #f6f8fa; }
+.mgr-submit.pair { grid-template-columns: 1fr 1fr; }
+.mgr-submit.pair .primary { order: 1; }
+.mgr-submit .sales-btn { border-radius: 2rem; }
+.sales-form > label.mgr-check { display: flex; align-items: center; gap: .75rem; min-height: 54px; padding: .6rem .9rem; border: 1px solid #c3cad4; border-radius: .75rem; background: #fff; }
+.sales-form > .mgr-check input { flex: none; width: 1.35rem; height: 1.35rem; min-height: 0; margin: 0; accent-color: var(--pink); }
+.pay-options.two { grid-template-columns: 1fr 1fr; }
+
+@media (min-width: 851px) {
+  .mgr-app .sales-nav a { gap: 1.1rem; }
+}
+@media (min-width: 1000px) {
+  .mgr-app .sales-list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 850px) {
+  .sales-nav .wide-only { display: none; }
+  .mgr-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+}
+@media (min-width: 600px) {
+  .mgr-chips button { flex: 0 0 auto; padding-inline: 1.1rem; }
+}
+@media (max-width: 350px) {
+  .mgr-chips { flex-wrap: wrap; }
+  .mgr-tabs button, .mgr-tabs.many button { padding-inline: .05rem; font-size: .74rem; }
+}
+@media (max-width: 850px) and (max-height: 480px) {
+  .mgr-app .sales-nav a { gap: .9rem; }
+}
+
+/* Numbered steps and temporary passwords */
+.it-steps { display: grid; gap: .55rem; margin: .6rem 0 0; padding-left: 1.3rem; }
+.it-steps li::marker { color: var(--pink); font-weight: 750; }
+.temporary-password { display: grid; justify-items: center; gap: .35rem; text-align: center; }
+.temporary-password code { padding: .5rem 0; font: 750 1.45rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .03em; }
+.mgr-note { color: var(--muted); font-size: .8rem; }

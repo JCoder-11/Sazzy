@@ -32,10 +32,10 @@ export const outletRecords = [
 const seed = {
   staff: [attendant, { name: 'Chidi Eze', email: 'chidi@sazy.example' }, { name: 'Osas Bello', email: 'osas@sazy.example' }],
   outlets: outletRecords,
-  shifts: [{ id: 'shift-demo', email: attendant.email, outlet: 'pms-a', opening: 12420, status: 'opening-review' }],
+  shifts: [{ id: 'shift-demo', email: attendant.email, outlet: 'pms-a', opening: 12420, startedAt: new Date().toISOString(), status: 'opening-review' }],
   sales: [
-    { id: 'S018', email: attendant.email, shift: 'shift-demo', product: 'pms', amount: 950000, quantity: 10, unit: 'L', payment: 'Cash', sync: 'shared' },
-    { id: 'S017', email: attendant.email, shift: 'shift-demo', product: 'pms', amount: 1900000, quantity: 20, unit: 'L', payment: 'POS', reference: 'POS-783451', sync: 'shared', paymentReview: true },
+    { id: 'S018', email: attendant.email, shift: 'shift-demo', product: 'pms', amount: 950000, quantity: 10, unit: 'L', payment: 'Cash', sync: 'shared', recordedAt: new Date().toISOString() },
+    { id: 'S017', email: attendant.email, shift: 'shift-demo', product: 'pms', amount: 1900000, quantity: 20, unit: 'L', payment: 'POS', reference: 'POS-783451', sync: 'shared', paymentReview: true, recordedAt: new Date().toISOString() },
   ],
   inventory: [], requests: [], invites: [],
 };
