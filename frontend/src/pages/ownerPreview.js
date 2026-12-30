@@ -86,7 +86,8 @@ export function registeredUsers(data) {
     ...data.staff.filter(person => person.role !== 'manager').map(person => ({ name: person.name, email: person.email, branch: 'ugbowo',
       status: 'Sales rep', blocked: onShift(person.email) ? 'On shift now. The shift must end first.' : '' })),
     ...data.requests.filter(request => request.status === 'Pending')
-      .map(request => ({ name: request.name, email: request.email, branch: 'ugbowo', status: 'New sign-up', blocked: '' })),
+      .map(request => ({ name: request.name, email: request.email,
+        branch: branchesOf(data).find(branch => branch.name === request.station)?.id || 'ugbowo', status: 'New sign-up', blocked: '' })),
     ...sampleUsers,
   ].filter(person => !taken.has(person.email));
 }
