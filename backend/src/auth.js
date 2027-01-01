@@ -37,28 +37,28 @@ export function checkPassword(password, mail) {
   }
 }
 
-export function requireAuth(req, _res, next) {
+// The id of the logged-in person, or null when the token is missing, wrong or expired
+export function tokenUser(req) {
   const header = req.headers.authorization ?? ''
-
-  if (!header.startsWith('Bearer ')) {
-    return next(new HttpError(401, 'Please sign in'))
-  }
+  if (!header.startsWith('Bearer ')) return null
 
   try {
-    const payload = jwt.verify(header.slice(7), config.jwtSecret, {
+    return jwt.verify(header.slice(7), config.jwtSecret, {
       algorithms: ['HS256'],
       issuer: 'sazy'
-    })
-
-    if (!payload.sub) {
-      throw new Error('Invalid token subject')
-    }
-
-    req.userId = payload.sub
-    next()
+    }).sub || null
   } catch {
-    next(new HttpError(401, 'Your session has expired. Please sign in again'))
+    return null
   }
+}
+
+export function requireAuth(req, _res, next) {
+  req.userId = tokenUser(req)
+  if (req.userId) return next()
+
+  next(new HttpError(401, req.headers.authorization
+    ? 'Your session has expired. Please sign in again'
+    : 'Please sign in'))
 }
 
 async function issueTokens(client, userId) {
@@ -105,8 +105,9 @@ export async function revokeAllSessions(userId) {
 
 const loginLimit = rateLimit({
   windowMs: 60_000,
-  // counted per IP address. One account still locks for 15 minutes after 5 wrong passwords
-  limit: Number(process.env.LOGIN_RATE_LIMIT ?? 60),
+  // counted per internet address, which a mobile network shares between many phones, so it is generous.
+  // One account still locks for 15 minutes after 5 wrong passwords
+  limit: Number(process.env.LOGIN_RATE_LIMIT ?? 150),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many attempts. Please wait a minute' }
@@ -115,7 +116,7 @@ const loginLimit = rateLimit({
 const registerLimit = rateLimit({
   windowMs: 60 * 60_000,
   // counted per IP address: a whole branch can share one connection
-  limit: Number(process.env.REGISTER_RATE_LIMIT ?? 30),
+  limit: Number(process.env.REGISTER_RATE_LIMIT ?? 60),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many registration attempts. Please try again later' }
@@ -198,7 +199,7 @@ authRouter.post('/register-attendant', registerLimit, async (req, res, next) => 
       ...result
     })
   } catch (error) {
-    if (error.code === '23505') {
+    if (error.code === '23505' && error.constraint === 'users_email_key') {
       return next(
         new HttpError(409, 'An account with this email already exists')
       )
@@ -214,40 +215,45 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
     const mail = email(req.body?.email)
     const password = String(req.body?.password ?? '')
     const bad = new HttpError(401, 'Incorrect email or password')
+    const locked = new HttpError(429, 'Too many failed attempts. Try again in 15 minutes')
+
+    // The password check is slow on purpose, so it runs before a database connection is taken
+    const found = await pool.query(
+      'select id, password_hash, locked_until from login.users where email = $1',
+      [mail]
+    )
+    const login = found.rows[0]
+    if (login?.locked_until && login.locked_until > new Date()) throw locked
+
+    const passwordMatches = await bcrypt.compare(
+      password,
+      login?.password_hash ?? DUMMY_HASH
+    )
+    if (!login?.password_hash) throw bad
 
     const out = await asAdmin(async (client) => {
       const { rows } = await client.query(
         `select
            u.id,
            u.password_hash,
-           u.failed_logins,
            u.locked_until,
            p.status
          from login.users u
          join profiles p on p.user_id = u.id
-         where u.email = $1
+         where u.id = $1
          for update of u`,
-        [mail]
+        [login.id]
       )
 
       const user = rows[0]
 
-      const passwordMatches = await bcrypt.compare(
-        password,
-        user?.password_hash ?? DUMMY_HASH
-      )
-
-      if (!user || !user.password_hash) {
+      // checked again: the password may have been reset, or the account locked, a moment ago
+      if (!user || user.password_hash !== login.password_hash) {
         return { fail: bad }
       }
 
       if (user.locked_until && user.locked_until > new Date()) {
-        return {
-          fail: new HttpError(
-            429,
-            'Too many failed attempts. Try again in 15 minutes'
-          )
-        }
+        return { fail: locked }
       }
 
       if (!passwordMatches) {

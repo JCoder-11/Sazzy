@@ -5,7 +5,7 @@ import rateLimit from 'express-rate-limit'
 import { config } from './config.js'
 import { pool } from './db.js'
 import { HttpError } from './errors.js'
-import { authRouter } from './auth.js'
+import { authRouter, tokenUser } from './auth.js'
 import { heldSalesRouter } from './held-sales.js'
 import { apiRouter } from './api.js'
 import { loadCatalog } from './catalog.js'
@@ -30,7 +30,17 @@ app.disable('x-powered-by')
 app.use(helmet())
 app.use(cors({ origin: config.corsOrigins, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type', 'Authorization'] }))
 app.use(express.json({ limit: '100kb' }))
-app.use(rateLimit({ windowMs: 60_000, limit: 300, standardHeaders: true, legacyHeaders: false }))
+// 300 requests a minute for each logged-in person. Phones on one network share an internet address,
+// so only requests without a login are counted by address
+app.use((req, _res, next) => { req.person = tokenUser(req); next() })
+app.use(rateLimit({
+  windowMs: 60_000,
+  keyGenerator: (req) => req.person ?? req.ip,
+  limit: (req) => (req.person ? 300 : 1000),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please wait a minute' }
+}))
 
 app.get('/health', async (_req, res) => {
   try { await pool.query('select 1'); res.json({ ok: true }) } catch { res.status(503).json({ ok: false }) }
