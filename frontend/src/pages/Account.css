@@ -1,0 +1,9 @@
+.account-help { display: grid; gap: .5rem; margin: 0 0 1.25rem; }
+.account-help div { padding: .75rem 1rem; border: 1px solid #ddcfc1; border-radius: 12px; background: #fffaf6; }
+.account-help dt { font-weight: 700; }
+.account-help dd { margin: 0; }
+.account-steps { display: grid; gap: .4rem; margin: 0 0 1.25rem; padding-left: 1.3rem; }
+.account-steps li::marker { color: var(--pink); font-weight: 750; }
+.account-card .account-retry { min-height: 44px; padding: 0 .3rem; border: 0; background: none; color: var(--teal); font-weight: 650; text-decoration: underline; }
+.account-card .submit:disabled { opacity: .6; cursor: default; }
+.sample-banner { padding: .45rem 1rem; background: #fff1d3; color: #6b4100; font-size: .87rem; font-weight: 650; text-align: center; }

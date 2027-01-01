@@ -82,6 +82,10 @@ export async function logOut() {
   if (session?.refresh_token) await send('POST', '/auth/logout', { refresh_token: session.refresh_token }).catch(() => {});
 }
 
+// Sign-up needs no login. The branch manager must approve the person before they can log in.
+export const publicBranches = () => send('GET', '/public/branches');
+export const signUp = details => send('POST', '/auth/register-attendant', details);
+
 // Runs a backend action, for example run('it_unlock', { p_user_id: id, p_reason: 'Called me' })
 export const run = async (name, details = {}) => (await request('POST', '/rpc/' + name, details)).result;
 
