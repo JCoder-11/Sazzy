@@ -27,6 +27,11 @@ export function checkPassword(password, mail) {
     throw new HttpError(400, 'Use a password of 10 to 128 characters')
   }
 
+  // the same rules as frontend/src/components/PasswordRules.jsx
+  if (!/[A-Z]/.test(p) || !/[a-z]/.test(p) || !/[0-9]/.test(p) || !/[^A-Za-z0-9\s]/.test(p)) {
+    throw new HttpError(400, 'The password needs a capital letter, a small letter, a number and a special character')
+  }
+
   if (p.toLowerCase() === mail) {
     throw new HttpError(400, 'The password cannot be your email address')
   }
@@ -74,7 +79,7 @@ async function issueTokens(client, userId) {
   )
 
   const { rows } = await client.query(
-    `select user_id, full_name, role, branch_id
+    `select user_id, full_name, email, role, branch_id, must_change_password
      from profiles
      where user_id = $1`,
     [userId]
@@ -100,7 +105,8 @@ export async function revokeAllSessions(userId) {
 
 const loginLimit = rateLimit({
   windowMs: 60_000,
-  limit: Number(process.env.LOGIN_RATE_LIMIT ?? 10),
+  // counted per IP address. One account still locks for 15 minutes after 5 wrong passwords
+  limit: Number(process.env.LOGIN_RATE_LIMIT ?? 60),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many attempts. Please wait a minute' }
