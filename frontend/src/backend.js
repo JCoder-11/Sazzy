@@ -5,6 +5,7 @@ const url = (import.meta.env.VITE_API_URL
 const key = 'sazy-session';
 let accessToken = '';
 let refreshing = null;
+let sessionEnded = null;
 
 export class BackendError extends Error {
   constructor(status, message) {
@@ -49,7 +50,10 @@ function renew() {
     try {
       save(await send('POST', '/auth/refresh', { refresh_token: session.refresh_token }));
     } catch (error) {
-      if (error.status === 401) save(null);
+      if (error.status === 401) {
+        await sessionEnded?.(session).catch(() => {});
+        save(null);
+      }
       throw error;
     }
   })().finally(() => { refreshing = null; });
@@ -85,6 +89,12 @@ export async function logOut() {
 // Sign-up needs no login. The branch manager must approve the person before they can log in.
 export const publicBranches = () => send('GET', '/public/branches');
 export const signUp = details => send('POST', '/auth/register-attendant', details);
+
+// Runs when the backend refuses a saved login, for example after an account is disabled.
+export const onSessionEnd = action => { sessionEnded = action; };
+// A disabled sales rep can still hand in unsent sales. The owner decides what happens to them.
+export const sendHeldSales = async (refreshToken, sales) =>
+  (await send('POST', '/auth/held-sales', { refresh_token: refreshToken, sales })).results;
 
 // Runs a backend action, for example run('it_unlock', { p_user_id: id, p_reason: 'Called me' })
 export const run = async (name, details = {}) => (await request('POST', '/rpc/' + name, details)).result;

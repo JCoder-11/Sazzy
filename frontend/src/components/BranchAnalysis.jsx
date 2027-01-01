@@ -44,7 +44,9 @@ export function BranchAnalysis({ periods, branches, note }) {
   const shown = lines.filter(line => !hidden.includes(line.id));
   const totals = points.map((_, index) => add(shown.map(line => line.sales[index])));
   const grandTotal = add(totals);
-  const finished = totals.filter((_, index) => !points[index].running);
+  // The average starts from the first sale, and leaves out the day or month still going on.
+  const started = totals.findIndex(value => value !== 0);
+  const finished = totals.filter((_, index) => started >= 0 && index >= started && !points[index].running);
   const bestPoint = totals.indexOf(Math.max(...totals));
   const ranking = shown.map(line => ({ ...line, total: add(line.sales) })).toSorted((one, two) => two.total - one.total);
 
@@ -79,7 +81,7 @@ export function BranchAnalysis({ periods, branches, note }) {
 
     <dl className="analysis-stats">
       <div><dt>Total sales</dt><dd>{full(grandTotal)}</dd></div>
-      <div><dt>Average per {unit}</dt><dd>{full(add(finished) / Math.max(1, finished.length))}</dd></div>
+      <div><dt>Average per {unit}</dt><dd>{finished.length ? full(add(finished) / finished.length) : 'Not yet'}</dd></div>
       <div><dt>Best branch</dt><dd>{grandTotal ? ranking[0].short : 'None yet'}</dd></div>
       <div><dt>Best {unit}</dt><dd>{grandTotal ? points[bestPoint].name.replace(/ \d{4}$/, '') : 'None yet'}</dd></div>
     </dl>

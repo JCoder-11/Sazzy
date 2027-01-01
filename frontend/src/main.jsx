@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { currentUser, logOut, read } from './backend';
+import { currentUser, read } from './backend';
 import { Header } from './components/Layout';
 import { Landing, AdminTools, HowItWorks } from './pages/PublicPages';
 import { Account, ChooseNewPassword } from './pages/Account';
@@ -22,10 +22,6 @@ const workspaces = {
   owner: { role: 'owner', title: 'Owner workspace', Page: Owner, views: keys(ownerViews) },
   'it-admin': { role: 'it_admin', title: 'IT Admin', Page: ITAdmin, views: keys(itViews) },
 };
-// These still show sample data. Remove a name here once that page uses the backend.
-const samplePages = ['sales', 'manager', 'owner'];
-// Lets you open pages without logging in while designing. It never works on the live website.
-const openPages = import.meta.env.DEV && import.meta.env.VITE_OPEN_PAGES === 'true';
 
 const homeOf = user => {
   const found = Object.entries(workspaces).find(([, workspace]) => workspace.role === user?.role);
@@ -52,14 +48,11 @@ function App() {
   // IT Admin has its own login page, so it is not redirected here.
   let redirect = '';
   if (path === '/login' && user && homeOf(user) !== '/login') redirect = homeOf(user);
-  else if (workspace && key !== 'it-admin' && !openPages && user?.role !== workspace.role) redirect = homeOf(user);
+  else if (workspace && key !== 'it-admin' && user?.role !== workspace.role) redirect = homeOf(user);
 
   useEffect(() => {
-    const navigate = event => {
-      const next = clean(window.location.hash);
-      // "Sign out" in a workspace is a link to the login page.
-      if (next === '/login' && workspaceOf(clean(new URL(event.oldURL).hash)) && currentUser()) logOut();
-      setPath(next);
+    const navigate = () => {
+      setPath(clean(window.location.hash));
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', navigate);
@@ -75,10 +68,10 @@ function App() {
   if (redirect) return null;
   if (Object.hasOwn(accountPages, path)) return <Account key={path} path={path} onLogin={() => go(homeOf(currentUser()))} />;
   if (workspace?.views.includes(view)) {
-    if (key !== 'it-admin' && !openPages && user.must_change_password) {
+    if (key !== 'it-admin' && user.must_change_password) {
       return <ChooseNewPassword onDone={() => refresh(count => count + 1)} onSignOut={() => go('/login')} />;
     }
-    return <>{samplePages.includes(key) && <p className="sample-banner">Sample data. Do not record real sales here yet.</p>}<workspace.Page view={view} /></>;
+    return <workspace.Page view={view} />;
   }
   const Page = Object.hasOwn(publicPages, path) ? publicPages[path] : null;
   return <div className="site"><Header key={path} path={path} /><main>{Page ? <Page /> : <section><h1>Page unavailable</h1><a href="#/">Return home</a></section>}</main></div>;
