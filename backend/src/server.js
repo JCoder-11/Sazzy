@@ -26,10 +26,13 @@ app.use('/auth', authRouter)
 app.use('/auth', heldSalesRouter)
 app.use('/', apiRouter(catalog))
 app.use((_req, _res, next) => next(new HttpError(404, 'Not found')))
-app.use((error, _req, res, _next) => {
+app.use((error, req, res, _next) => {
   if (error instanceof HttpError) return res.status(error.status).json({ error: error.message })
   if (error?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body' })
   console.error(error)
+  // shown on the IT Admin Errors page. If the database itself is down, only the server log has it
+  pool.query('select app.log_error($1, $2, $3, $4)', [req.method, req.path, error?.message ?? 'Unknown error', req.userId ?? null])
+    .catch((e) => console.error('could not save the error:', e.message))
   res.status(500).json({ error: 'Something went wrong. Please try again' })
 })
 
