@@ -1,5 +1,7 @@
 // Talks to the SAZY backend. Any page can use this.
-const url = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+// On your own computer (npm run dev) it uses localhost. The live website uses the live backend.
+const url = (import.meta.env.VITE_API_URL
+  || (import.meta.env.DEV ? 'http://localhost:3000' : 'https://sazzy-lac.vercel.app')).replace(/\/+$/, '');
 const key = 'sazy-session';
 let accessToken = '';
 let refreshing = null;
