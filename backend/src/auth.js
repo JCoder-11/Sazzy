@@ -61,7 +61,7 @@ export function requireAuth(req, _res, next) {
     : 'Please sign in'))
 }
 
-async function issueTokens(client, userId) {
+async function issueTokens(client, userId, family = crypto.randomUUID()) {
   const access = jwt.sign({}, config.jwtSecret, {
     algorithm: 'HS256',
     issuer: 'sazy',
@@ -71,11 +71,12 @@ async function issueTokens(client, userId) {
 
   const refresh = newToken()
 
-  await client.query(
+  const saved = await client.query(
     `insert into login.refresh_tokens
-      (user_id, token_hash, expires_at)
-     values ($1, $2, now() + ($3 || ' days')::interval)`,
-    [userId, sha(refresh), String(REFRESH_DAYS)]
+      (user_id, token_hash, expires_at, family)
+     values ($1, $2, now() + ($3 || ' days')::interval, $4)
+     returning id`,
+    [userId, sha(refresh), String(REFRESH_DAYS), family]
   )
 
   const { rows } = await client.query(
@@ -86,10 +87,13 @@ async function issueTokens(client, userId) {
   )
 
   return {
-    access_token: access,
-    refresh_token: refresh,
-    expires_in: ACCESS_MINUTES * 60,
-    user: rows[0]
+    tokenId: saved.rows[0].id,
+    session: {
+      access_token: access,
+      refresh_token: refresh,
+      expires_in: ACCESS_MINUTES * 60,
+      user: rows[0]
+    }
   }
 }
 
@@ -303,7 +307,7 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
         [user.id]
       )
 
-      return issueTokens(client, user.id)
+      return (await issueTokens(client, user.id)).session
     })
 
     if (out.fail) {
@@ -317,32 +321,48 @@ authRouter.post('/login', loginLimit, async (req, res, next) => {
 })
 
 // ---------- refresh ----------
+// Each refresh token is exchanged for a new one. On a weak network the new one can get lost on its way
+// to the phone, so the old one keeps working until the new one has been used. After that it is dead.
 authRouter.post('/refresh', async (req, res, next) => {
   try {
     const token = String(req.body?.refresh_token ?? '')
 
     const out = await asAdmin(async (client) => {
+      // two tabs can ask at the same moment, so they take turns
+      await client.query('select 1 from login.refresh_tokens where token_hash = $1 for update', [sha(token)])
+
       const { rows } = await client.query(
-        `update login.refresh_tokens r
-         set revoked_at = now()
+        `select r.id, r.user_id, r.family
+         from login.refresh_tokens r
+         join profiles p on p.user_id = r.user_id and p.status = 'active'
          where r.token_hash = $1
-           and r.revoked_at is null
            and r.expires_at > now()
-           and exists (
-             select 1
-             from profiles p
-             where p.user_id = r.user_id
-               and p.status = 'active'
-           )
-         returning r.user_id`,
+           and (r.revoked_at is null
+             or exists (
+               select 1
+               from login.refresh_tokens n
+               where n.id = r.replaced_by
+                 and n.revoked_at is null
+             ))`,
         [sha(token)]
       )
 
-      if (!rows[0]) {
+      const old = rows[0]
+      if (!old) {
         throw new HttpError(401, 'Please sign in again')
       }
 
-      return issueTokens(client, rows[0].user_id)
+      const { tokenId, session } = await issueTokens(client, old.user_id, old.family ?? undefined)
+
+      await client.query(
+        `update login.refresh_tokens
+         set revoked_at = coalesce(revoked_at, now()),
+             replaced_by = coalesce(replaced_by, $2)
+         where id = $1`,
+        [old.id, tokenId]
+      )
+
+      return session
     })
 
     res.json(out)
@@ -352,12 +372,15 @@ authRouter.post('/refresh', async (req, res, next) => {
 })
 
 // ---------- logout ----------
+// Ends every token that came from this login
 authRouter.post('/logout', async (req, res, next) => {
   try {
     await pool.query(
       `update login.refresh_tokens
        set revoked_at = now()
-       where token_hash = $1`,
+       where revoked_at is null
+         and (token_hash = $1
+           or family = (select family from login.refresh_tokens where token_hash = $1))`,
       [sha(String(req.body?.refresh_token ?? ''))]
     )
 
